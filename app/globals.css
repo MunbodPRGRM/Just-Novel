@@ -20,6 +20,13 @@
   --hl-blue: #cfe1f7;
   --hl-pink: #f9d3e2;
 
+  /* สีเกรดในกล่องสเตตัส (E/F ใช้ --muted) */
+  --grade-s: #b3261e;
+  --grade-a: #9a5200;
+  --grade-b: #6b3fa0;
+  --grade-c: #1f5fa8;
+  --grade-d: #44682f;
+
   /* ปรับได้จากแถบตั้งค่าการอ่าน — เขียนทับที่ <html> */
   --reading-size: 19px;
   --reading-leading: 2;
@@ -38,6 +45,12 @@
   --hl-green: #2f4a2c;
   --hl-blue: #26405c;
   --hl-pink: #55293b;
+
+  --grade-s: #ff8a80;
+  --grade-a: #f0b35a;
+  --grade-b: #c9a2f2;
+  --grade-c: #8ab8ee;
+  --grade-d: #a3c78f;
 }
 
 /*
@@ -98,6 +111,223 @@ body {
   border-top: 1px solid var(--border);
   width: 40%;
   margin-inline: auto;
+}
+
+/* กล่องสเตตัส — ทั้ง ``` และ > ใช้กรอบเดียวกัน คงการขึ้นบรรทัดตามไฟล์ */
+.reading-body .md-box {
+  margin-block: 1.6em;
+  padding: 0.9em 1.1em;
+  border: 1px solid var(--border);
+  border-radius: 0.6em;
+  background-color: var(--surface);
+  font-size: 0.92em;
+  line-height: 1.75;
+}
+
+.reading-body .md-box > [data-block] + [data-block],
+.reading-body .md-line[data-gap="true"] {
+  margin-top: 0.9em;
+}
+
+.reading-body .md-line {
+  display: block;
+}
+
+.reading-body .md-line[data-kind="row"],
+.reading-body .md-line[data-kind="head"] {
+  display: flex;
+  gap: 0.75em;
+  padding-block: 0.15em;
+  border-bottom: 1px solid var(--border);
+}
+
+.reading-body .md-line[data-kind="head"] {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.reading-body .md-cell {
+  flex: 0 0 3.5em;
+  text-align: center;
+}
+
+.reading-body .md-cell:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: start;
+}
+
+.reading-body .md-list {
+  margin-block: 1em;
+}
+
+.reading-body .md-line[data-kind="item"] {
+  position: relative;
+  padding-inline-start: 1.2em;
+}
+
+.reading-body .md-line[data-kind="item"]::before {
+  content: "•";
+  position: absolute;
+  inset-inline-start: 0.2em;
+  color: var(--muted);
+}
+
+/* บรรทัดในกล่อง ``` ที่ lib/markdown.ts แยกหน้าที่ให้แล้ว */
+.reading-body .md-hide {
+  display: none;
+}
+
+.reading-body .md-line[data-kind="title"] {
+  margin-bottom: 0.35em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.reading-body .md-line[data-kind="section"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reading-body .md-line + .md-line[data-kind="section"] {
+  margin-top: 0.6em;
+}
+
+.reading-body .md-line[data-kind="stat"],
+.reading-body .md-line[data-kind="field"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75em;
+}
+
+.reading-body .md-line[data-kind="stat"] .md-label {
+  flex: 1 1 calc(100% - 4em);
+  min-width: 0;
+}
+
+.reading-body .md-line[data-kind="field"] {
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.reading-body .md-line[data-kind="field"] .md-label {
+  color: var(--muted);
+}
+
+.reading-body .md-line[data-kind="field"] .md-value {
+  flex: 1 1 0;
+  min-width: 40%;
+  text-align: end;
+}
+
+.reading-body .md-line[data-kind="stat"] .md-value,
+.reading-body .md-action {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.reading-body .md-grade {
+  min-width: 2em;
+  text-align: end;
+}
+
+.reading-body .md-grade,
+.reading-body .md-cell[data-grade] {
+  font-weight: 600;
+}
+
+.reading-body [data-grade="S"] {
+  color: var(--grade-s);
+}
+
+.reading-body [data-grade="A"] {
+  color: var(--grade-a);
+}
+
+.reading-body [data-grade="B"] {
+  color: var(--grade-b);
+}
+
+.reading-body [data-grade="C"] {
+  color: var(--grade-c);
+}
+
+.reading-body [data-grade="D"] {
+  color: var(--grade-d);
+}
+
+.reading-body [data-grade="E"],
+.reading-body [data-grade="F"] {
+  color: var(--muted);
+}
+
+.reading-body .md-bar {
+  /* กว้างพอให้ตกลงบรรทัดที่สองเสมอ ไม่ไปเบียดท้ายเกรด */
+  flex: 1 1 40%;
+  height: 0.3em;
+  overflow: hidden;
+  border-radius: 1em;
+  background-color: var(--border);
+}
+
+.reading-body .md-line[data-kind="field"] .md-bar {
+  flex-basis: 100%;
+  margin-block: 0.2em 0.5em;
+}
+
+.reading-body .md-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--accent);
+}
+
+/* ข้อความแจ้งเตือนของระบบเกม */
+.reading-body .md-box[data-alert="true"] {
+  border-color: transparent;
+  border-inline-start: 3px solid var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.reading-body .md-line[data-kind="alert"] + .md-line[data-kind="alert"] {
+  margin-top: 0.4em;
+}
+
+/* เชิงอรรถ — เลขกับลูกศรวาดด้วย CSS ไม่ให้ปนในข้อความที่ไฮไลต์นับตำแหน่ง */
+.reading-body .md-ref {
+  padding: 0.3em 0.25em;
+  color: var(--accent);
+  font-size: 0.7em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.reading-body .md-ref::before {
+  content: "[" attr(data-number) "]";
+}
+
+.reading-body .md-footnote {
+  padding-top: 1em;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85em;
+  line-height: 1.75;
+}
+
+.reading-body .md-footnote::before {
+  content: "[" attr(data-number) "] ";
+  color: var(--accent);
+}
+
+.reading-body .md-footnote-back {
+  padding: 0.3em 0.5em;
+  color: var(--accent);
+}
+
+.reading-body .md-footnote-back::before {
+  content: "↩";
 }
 
 /* เผื่อที่ให้แถบบน (sticky) ตอนกระโดดไปย่อหน้าที่ค้างไว้หรือที่ผูกโน้ตไว้ */

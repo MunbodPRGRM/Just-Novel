@@ -62,7 +62,9 @@ const EMPTY: SearchResult = { query: "", novels: [], total: 0, truncated: false 
  * ตัวพิมพ์เล็กเพื่อค้นแบบไม่สนตัวพิมพ์
  * อักษรบางตัว (เช่น İ) ยาวขึ้นเมื่อ toLowerCase จนตำแหน่งเพี้ยน — เจอกรณีนั้นใช้ข้อความเดิม
  */
-function foldCase(text: string): string {
+function foldCase(raw: string): string {
+  // กล่อง/ตารางคั่นบรรทัดกับช่องด้วย \n \t — มองเป็นช่องว่าง (ความยาวเท่าเดิม)
+  const text = raw.replace(/[\n\t]/g, " ");
   const lowered = text.toLowerCase();
   return lowered.length === text.length ? lowered : text;
 }

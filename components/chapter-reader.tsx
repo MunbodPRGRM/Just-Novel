@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChapterBody } from "@/components/chapter-body";
-import type { Block } from "@/lib/content";
+import type { Block } from "@/lib/markdown";
 import {
   addNote,
   notesStore,

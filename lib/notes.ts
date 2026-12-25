@@ -130,17 +130,52 @@ export function draftNote(range: { block: number; start: number; end: number }):
   };
 }
 
-export type Segment = { key: string; text: string; note: Note | null };
+/**
+ * หาตำแหน่งของไฮไลต์ใหม่ ถ้าข้อความตรงช่วงที่บันทึกไว้ไม่ตรงกับที่ไฮไลต์จริง
+ *
+ * ไฮไลต์ที่ทำก่อนหน้าอ่านจะแปลง markdown นับ ** ``` > | รวมไปด้วย ตำแหน่งจึงเลื่อน
+ * — ตัดสัญลักษณ์ออกแล้วเลือกจุดที่ตรงกันซึ่งใกล้ตำแหน่งเดิมที่สุด ไม่เจอก็ใช้ค่าเดิม
+ */
+export function relocateNote(text: string, note: Note): Note {
+  if (note.text.length === 0) return note;
+  const flat = text.replace(/\s/g, " ");
+  if (flat.slice(note.start, note.end) === note.text.replace(/\s/g, " ")) return note;
+
+  const wanted = note.text
+    .replace(/\[\^[^\]\s]+\]:?/g, "")
+    .replace(/```|\||(^|\s)>(?=\s|$)|:?-{3,}:?|^- /g, " ")
+    .replace(/\*/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (wanted.length === 0) return note;
+
+  let best = -1;
+  for (let at = flat.indexOf(wanted); at !== -1; at = flat.indexOf(wanted, at + 1)) {
+    if (best === -1 || Math.abs(at - note.start) < Math.abs(best - note.start)) best = at;
+  }
+  return best === -1 ? note : { ...note, start: best, end: best + wanted.length };
+}
+
+export type Segment = {
+  key: string;
+  start: number;
+  end: number;
+  text: string;
+  note: Note | null;
+};
 
 /**
  * ตัดข้อความย่อหน้าเป็นช่วงๆ ตามไฮไลต์
  * ช่วงที่ทับกันจะถูกหั่นตามขอบเขตทุกจุด แล้วให้ไฮไลต์ที่สร้างทีหลังชนะ
+ * `cuts` คือจุดที่ต้องหั่นเพิ่ม (ขอบตัวหนา/เอียง ขอบบรรทัด)
  */
-export function splitBlockText(text: string, notes: Note[]): Segment[] {
-  if (notes.length === 0) return [{ key: "full", text, note: null }];
-
+export function splitBlockText(
+  text: string,
+  notes: Note[],
+  cuts: number[] = [],
+): Segment[] {
   const clamp = (value: number) => Math.min(text.length, Math.max(0, value));
-  const bounds = new Set<number>([0, text.length]);
+  const bounds = new Set<number>([0, text.length, ...cuts]);
   for (const note of notes) {
     bounds.add(clamp(note.start));
     bounds.add(clamp(note.end));
@@ -162,7 +197,13 @@ export function splitBlockText(text: string, notes: Note[]): Segment[] {
       null,
     );
 
-    segments.push({ key: `${start}-${end}`, text: text.slice(start, end), note: winner });
+    segments.push({
+      key: `${start}-${end}`,
+      start,
+      end,
+      text: text.slice(start, end),
+      note: winner,
+    });
   }
 
   return segments;

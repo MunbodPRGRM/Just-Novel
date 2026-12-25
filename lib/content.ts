@@ -3,6 +3,7 @@ import path from "node:path";
 import { cache } from "react";
 import matter from "gray-matter";
 import { chapterIdFromFile, chapterOrder, compareChapterOrder } from "./chapter-id";
+import { parseChapterBody, type Block } from "./markdown";
 
 /** โฟลเดอร์เก็บนิยายทั้งหมด: content/<novel-slug>/{novel.json, ตอนที่N.md} */
 export const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -35,18 +36,6 @@ export type ChapterSummary = {
   charCount: number;
 };
 
-/**
- * ย่อหน้าหนึ่งบล็อกในตอน — `index` คือลำดับที่คงที่ตราบใดที่ไฟล์ .md ไม่ถูกแก้
- * ใช้เป็นจุดอ้างอิงของ reading progress กับ notes/highlights ใน phase ถัดไป
- */
-export type Block = {
-  index: number;
-  type: "heading" | "paragraph" | "divider";
-  text: string;
-  /** ระดับหัวข้อ (1-6) เฉพาะ type === "heading" */
-  level?: number;
-};
-
 export type Chapter = ChapterSummary & {
   novelSlug: string;
   /** คีย์เรียงลำดับที่แตก id ออกเป็นตัวเลขทีละระดับ — "51.5-1" → [51, 5, 1] */
@@ -77,46 +66,6 @@ function readNovelMeta(slug: string): NovelMeta {
     tags: data.tags ?? [],
     cover: typeof data.cover === "string" ? data.cover.trim() || undefined : undefined,
   };
-}
-
-/** แปลง markdown ดิบเป็นบล็อกที่มี index คงที่ + ดึงชื่อตอนจากหัวข้อ h1 บรรทัดแรก */
-function parseChapterBody(source: string): { title?: string; blocks: Block[] } {
-  const chunks = source
-    .replace(/\r\n/g, "\n")
-    .split(/\n\s*\n/)
-    .map((chunk) => chunk.trim())
-    .filter(Boolean);
-
-  let title: string | undefined;
-  const blocks: Block[] = [];
-
-  for (const chunk of chunks) {
-    if (/^(-{3,}|\*{3,}|_{3,})$/.test(chunk)) {
-      blocks.push({ index: blocks.length, type: "divider", text: "" });
-      continue;
-    }
-
-    const heading = chunk.match(/^(#{1,6})\s+([\s\S]*)$/);
-    if (heading) {
-      const level = heading[1].length;
-      const text = heading[2].trim();
-      // h1 ตัวแรกถือเป็นชื่อตอน แสดงเป็นหัวเรื่องของหน้าแทน ไม่ซ้ำในเนื้อหา
-      if (level === 1 && title === undefined) {
-        title = text;
-        continue;
-      }
-      blocks.push({ index: blocks.length, type: "heading", text, level });
-      continue;
-    }
-
-    blocks.push({
-      index: blocks.length,
-      type: "paragraph",
-      text: chunk.replace(/\n+/g, " "),
-    });
-  }
-
-  return { title, blocks };
 }
 
 function readChapterFile(novelSlug: string, file: string): Chapter {
