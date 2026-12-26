@@ -133,7 +133,7 @@ export function draftNote(range: { block: number; start: number; end: number }):
 /**
  * หาตำแหน่งของไฮไลต์ใหม่ ถ้าข้อความตรงช่วงที่บันทึกไว้ไม่ตรงกับที่ไฮไลต์จริง
  *
- * ไฮไลต์ที่ทำก่อนหน้าอ่านจะแปลง markdown นับ ** ``` > | รวมไปด้วย ตำแหน่งจึงเลื่อน
+ * ไฮไลต์ที่ทำก่อนหน้าอ่านจะแปลง markdown นับ ** ``` ~~~ > | รวมไปด้วย ตำแหน่งจึงเลื่อน
  * — ตัดสัญลักษณ์ออกแล้วเลือกจุดที่ตรงกันซึ่งใกล้ตำแหน่งเดิมที่สุด ไม่เจอก็ใช้ค่าเดิม
  */
 export function relocateNote(text: string, note: Note): Note {
@@ -143,7 +143,7 @@ export function relocateNote(text: string, note: Note): Note {
 
   const wanted = note.text
     .replace(/\[\^[^\]\s]+\]:?/g, "")
-    .replace(/```|\||(^|\s)>(?=\s|$)|:?-{3,}:?|^- /g, " ")
+    .replace(/```|~~~|\||(^|\s)>(?=\s|$)|:?-{3,}:?|^- /g, " ")
     .replace(/\*/g, "")
     .replace(/\s+/g, " ")
     .trim();
