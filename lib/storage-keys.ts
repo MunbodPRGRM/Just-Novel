@@ -7,3 +7,5 @@
 export const PREFS_KEY = "just-novel:prefs";
 export const PROGRESS_KEY = "just-novel:progress";
 export const NOTES_KEY = "just-novel:notes";
+export const TOC_KEY = "just-novel:toc";
+export const SEEN_KEY = "just-novel:seen";

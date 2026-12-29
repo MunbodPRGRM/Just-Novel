@@ -4,6 +4,7 @@
 
 /*
   โทนสีทั้งเว็บอยู่ในตัวแปรชุดเดียว — โหมดกลางคืนแค่สลับค่าใน .dark
+  ซีเปียทับชุดสว่าง, ดำสนิททับชุดมืด ผ่าน <html data-theme>
   (คลาส .dark ถูกใส่ที่ <html> โดย lib/prefs.ts + สคริปต์ก่อนเรนเดอร์ใน layout)
 */
 :root {
@@ -29,7 +30,10 @@
 
   /* ปรับได้จากแถบตั้งค่าการอ่าน — เขียนทับที่ <html> */
   --reading-size: 19px;
-  --reading-leading: 2;
+  --reading-leading: 1.8;
+  --reading-gap: 0.8em;
+  --reading-margin: 20px;
+  --reading-dark-text: 100%;
 }
 
 .dark {
@@ -53,6 +57,29 @@
   --grade-d: #a3c78f;
 }
 
+[data-theme="sepia"] {
+  --background: #f3e7cf;
+  --surface: #faf1de;
+  --foreground: #433422;
+  --muted: #6e5b42;
+  --border: #dcc9a6;
+  --accent: #85501f;
+  --accent-soft: #e9d5b0;
+
+  --hl-yellow: #f7d77c;
+  --hl-green: #c5dba6;
+  --hl-blue: #bcd3e0;
+  --hl-pink: #efc3c4;
+}
+
+/* พื้นดำล้วน — พิกเซลจอ OLED ดับสนิท ประหยัดแบตและไม่เรืองในที่มืด */
+.dark[data-theme="black"] {
+  --background: #000000;
+  --surface: #0f0e0c;
+  --border: #292621;
+  --accent-soft: #2a2117;
+}
+
 /*
   คำยาวๆ ที่ไม่มีจุดตัดบรรทัด (เช่น URL ในเนื้อเรื่อง — ตอนที่ 55 มีลิงก์ยาว 98 ตัวอักษร)
   ดันกล่องข้อความจนหน้าเลื่อนซ้ายขวาได้บนมือถือ ทั้งในหน้าอ่านและใน snippet ของ /search
@@ -71,6 +98,16 @@ body {
   line-height: var(--reading-leading);
 }
 
+/* กล่องของหน้าอ่านทั้งหน้า ให้ชื่อตอนกับปุ่มท้ายตอนตรงแนวเดียวกับเนื้อเรื่อง */
+.reading-page {
+  padding-inline: var(--reading-margin);
+}
+
+/* หรี่เฉพาะเนื้อเรื่อง ไม่หรี่เมนู/ปุ่ม */
+.dark .reading-body {
+  color: color-mix(in srgb, var(--foreground) var(--reading-dark-text), var(--background));
+}
+
 /*
   "ไม่มีหัว" ต้องใช้ฟอนต์ไทยที่ไร้หัวจริงๆ (Noto Sans Thai)
   — ถ้าชี้ไปที่ฟอนต์ UI (Sarabun) จะได้แค่ตัวหนาขึ้น เพราะ Sarabun เองก็เป็นฟอนต์มีหัว
@@ -81,7 +118,7 @@ body {
 
 .reading-body p {
   /* ย่อหน้าไทยเว้นบรรทัดแทนการย่อหน้าแรก อ่านบนจอง่ายกว่า */
-  margin-block: 1.35em;
+  margin-block: var(--reading-gap);
   text-wrap: pretty;
 }
 
@@ -461,6 +498,21 @@ html[data-chrome="hidden"] [data-chrome-bar="bottom"] {
   transform: translateY(100%);
 }
 
+/* ปุ่มลอยที่มาพร้อมแถบ (ขึ้นบนสุด) — จางหายแทนการเลื่อนออก */
+[data-chrome-float] {
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 0s;
+}
+
+html[data-chrome="hidden"] [data-chrome-float] {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+}
+
 /* เส้นความคืบหน้าอยู่ใต้แถบบน (top-14) — แถบบนหายก็ขยับขึ้นไปติดขอบจอ */
 html[data-chrome="hidden"] [data-chrome-progress] {
   transform: translateY(-3.5rem);
@@ -480,6 +532,8 @@ html[data-chrome="hidden"] .reader-float-bottom {
   [data-chrome-bar],
   [data-chrome-progress],
   html[data-chrome="hidden"] [data-chrome-bar],
+  [data-chrome-float],
+  html[data-chrome="hidden"] [data-chrome-float],
   .reader-float-bottom {
     transition: none;
   }

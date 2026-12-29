@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ScrollTopButton } from "@/components/scroll-top-button";
 import { SiteHeader } from "@/components/site-header";
 import { getAllNovels } from "@/lib/content";
 import { searchContent, type ChapterHit, type NovelHit } from "@/lib/search";
@@ -41,7 +42,7 @@ export default function SearchPage({ searchParams }: Props) {
         back={
           scope
             ? { href: `/novel/${scope.slug}`, label: scope.title }
-            : { href: "/", label: "คลังนิยาย" }
+            : { href: "/", label: "คลังนิยาย", icon: "home" }
         }
       />
 
@@ -134,6 +135,8 @@ export default function SearchPage({ searchParams }: Props) {
           </>
         )}
       </main>
+
+      <ScrollTopButton />
     </>
   );
 }

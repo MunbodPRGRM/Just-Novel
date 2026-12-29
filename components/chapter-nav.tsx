@@ -25,8 +25,8 @@ export function ChapterNav({
 }) {
   return (
     /* จอแคบวางปุ่มซ้อนกัน — สองปุ่มเรียงกันเหลือช่องละไม่ถึงครึ่งจอ ชื่อตอนโดนตัดหมด */
-    <nav className="mt-12 flex flex-col items-stretch gap-3 border-t border-border pt-6 sm:mt-14 sm:flex-row">
-      <ChapterLink slug={novelSlug} chapter={prev} direction="prev" className="flex-1" />
+    /* "ตอนถัดไป" มาก่อน = อยู่บนสุดบนมือถือ, จอกว้างกลับด้านให้ก่อนหน้าอยู่ซ้ายเหมือนเดิม */
+    <nav className="mt-12 flex flex-col items-stretch gap-3 border-t border-border pt-6 sm:mt-14 sm:flex-row-reverse">
       <ChapterLink
         slug={novelSlug}
         chapter={next}
@@ -34,6 +34,7 @@ export function ChapterNav({
         className="flex-1"
         onNavigate={() => markChapterDone(novelSlug, currentId)}
       />
+      <ChapterLink slug={novelSlug} chapter={prev} direction="prev" className="flex-1" />
     </nav>
   );
 }
@@ -68,9 +69,11 @@ function ChapterLink({
     <Link
       href={`/novel/${slug}/${chapter.id}`}
       onClick={onNavigate}
-      className={`${className} ${align} rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:border-accent`}
+      className={`${className} ${align} rounded-lg border px-4 transition-colors hover:border-accent ${
+        isPrev ? "border-border bg-surface py-3" : "border-accent/60 bg-accent-soft py-4"
+      }`}
     >
-      <span className="block text-xs text-muted">
+      <span className={`block ${isPrev ? "text-xs text-muted" : "text-sm font-semibold text-accent"}`}>
         {isPrev ? "← ตอนก่อนหน้า" : "ตอนถัดไป →"}
       </span>
       <span className="font-reading mt-1 block truncate text-sm">{chapter.title}</span>

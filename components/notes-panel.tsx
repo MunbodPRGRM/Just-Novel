@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Icon } from "@/components/icon";
 import { notesStore, removeNote, type Note } from "@/lib/notes";
 import { useLocalStore } from "@/lib/storage";
 import { useDismiss } from "@/lib/use-dismiss";
@@ -59,9 +60,16 @@ export function NotesButton({ novelSlug, chapters, currentChapter }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-9 shrink-0 rounded-lg border border-border px-2.5 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+        aria-label={novelNotes.length > 0 ? `โน้ต ${novelNotes.length} อัน` : "โน้ต"}
+        title="โน้ตและไฮไลต์"
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:border-accent hover:text-accent"
       >
-        โน้ต{novelNotes.length > 0 ? ` ${novelNotes.length}` : ""}
+        <Icon name="notes" />
+        {novelNotes.length > 0 ? (
+          <span className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[11px] leading-[18px] tabular-nums text-background">
+            {novelNotes.length > 99 ? "99+" : novelNotes.length}
+          </span>
+        ) : null}
       </button>
 
       {/*
@@ -74,6 +82,9 @@ export function NotesButton({ novelSlug, chapters, currentChapter }: Props) {
             <div className="fixed inset-0 z-40 bg-black/30">
               <div
                 ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="โน้ตและไฮไลต์"
                 className="ml-auto flex h-full w-[min(24rem,100%)] flex-col border-l border-border bg-surface"
               >
                 <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
@@ -82,7 +93,7 @@ export function NotesButton({ novelSlug, chapters, currentChapter }: Props) {
                     type="button"
                     onClick={close}
                     aria-label="ปิด"
-                    className="-mr-2 h-10 w-10 rounded-lg text-muted transition-colors hover:text-accent"
+                    className="-mr-2 h-11 w-11 rounded-lg text-muted transition-colors hover:text-accent"
                   >
                     ✕
                   </button>
@@ -131,7 +142,7 @@ export function NotesButton({ novelSlug, chapters, currentChapter }: Props) {
                               <button
                                 type="button"
                                 onClick={() => removeNote(note.id)}
-                                className="mt-1 py-1.5 text-xs text-muted transition-colors hover:text-accent"
+                                className="-mb-3 -ml-3 min-h-11 min-w-11 px-3 text-xs text-muted transition-colors hover:text-accent"
                               >
                                 ลบ
                               </button>

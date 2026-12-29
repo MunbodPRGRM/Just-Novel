@@ -22,7 +22,7 @@ export function ResetProgress({ novelSlug }: { novelSlug: string }) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="mt-6 text-xs text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
+        className="mt-4 min-h-11 text-xs text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
       >
         ล้างประวัติการอ่านเรื่องนี้
       </button>
@@ -41,7 +41,7 @@ export function ResetProgress({ novelSlug }: { novelSlug: string }) {
           clearNovelProgress(novelSlug);
           setConfirming(false);
         }}
-        className="ml-auto rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-accent"
+        className="ml-auto rounded-lg border border-accent min-h-11 bg-accent-soft px-4 text-accent"
       >
         ล้าง
       </button>
@@ -49,7 +49,7 @@ export function ResetProgress({ novelSlug }: { novelSlug: string }) {
       <button
         type="button"
         onClick={() => setConfirming(false)}
-        className="rounded-lg border border-border px-3 py-1.5 text-muted transition-colors hover:text-foreground"
+        className="rounded-lg border min-h-11 border-border px-4 text-muted transition-colors hover:text-foreground"
       >
         ยกเลิก
       </button>

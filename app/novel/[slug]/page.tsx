@@ -5,6 +5,7 @@ import { NotesButton } from "@/components/notes-panel";
 import { NovelCover } from "@/components/novel-cover";
 import { ResetProgress } from "@/components/reset-progress";
 import { ResumeReading } from "@/components/resume-reading";
+import { ScrollTopButton } from "@/components/scroll-top-button";
 import { SiteHeader } from "@/components/site-header";
 import { getNovel, getNovelSlugs } from "@/lib/content";
 import { STATUS_LABEL } from "@/lib/labels";
@@ -35,7 +36,7 @@ export default function NovelPage({ params }: Props) {
   return (
     <>
       <SiteHeader
-        back={{ href: "/", label: "คลังนิยาย" }}
+        back={{ href: "/", label: "คลังนิยาย", icon: "home" }}
         searchNovel={novel.slug}
         actions={<NotesButton novelSlug={novel.slug} chapters={chapterLinks} />}
       />
@@ -113,6 +114,8 @@ export default function NovelPage({ params }: Props) {
           </>
         )}
       </main>
+
+      <ScrollTopButton />
     </>
   );
 }

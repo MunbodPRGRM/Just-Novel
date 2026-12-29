@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AutoScrollBar } from "@/components/auto-scroll-bar";
 import { ChapterBody } from "@/components/chapter-body";
+import { Icon } from "@/components/icon";
+import { ScrollTopButton } from "@/components/scroll-top-button";
+import { setAutoScroll, useAutoScrollRunning } from "@/lib/auto-scroll";
 import type { Block } from "@/lib/markdown";
 import {
   addNote,
@@ -12,6 +16,7 @@ import {
   type HighlightColor,
   type Note,
 } from "@/lib/notes";
+import { prefsStore } from "@/lib/prefs";
 import {
   getChapterProgress,
   markChapterDone,
@@ -26,6 +31,9 @@ import { LONG_PRESS_MS, useSelectionDraft } from "@/lib/use-selection";
 
 /** นิ้ว/เมาส์ขยับเกินนี้ระหว่างกด = ลากหรือเลื่อน ไม่ใช่แตะ */
 const TAP_MOVE_TOLERANCE = 10;
+/** โซนแตะเพื่อเลื่อน — ล่างกว้างกว่าเพราะใช้บ่อยกว่าและนิ้วโป้งถึงง่าย */
+const PAGE_UP_ZONE = 0.25;
+const PAGE_DOWN_ZONE = 0.65;
 
 type Props = {
   novelSlug: string;
@@ -44,7 +52,15 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
   const [percent, setPercent] = useState(0);
   const { draft, selecting, preview, clearDraft } = useSelectionDraft(articleRef);
   const [editing, setEditing] = useState<{ id: string; anchor: Anchor } | null>(null);
+  const autoScrolling = useAutoScrollRunning();
+  // ออกจากตอนแล้วไม่เลื่อนต่อในตอนถัดไปเอง
+  useEffect(() => () => setAutoScroll(false), []);
   const [resumeBlock, setResumeBlock] = useState<number | null>(null);
+  /** ย่อหน้าที่อ่านอยู่ก่อนกด "ขึ้นบนสุด" — ยังไม่ว่าง = งดบันทึกตำแหน่ง ของเดิมจะได้ไม่ถูกทับ */
+  const [returnBlock, setReturnBlock] = useState<number | null>(null);
+  const returnRef = useRef<number | null>(null);
+  /** บันทึกตำแหน่งล่าสุดทันที แล้วคืนย่อหน้าที่บันทึก — effect ด้านล่างเป็นคนใส่ให้ */
+  const saveNowRef = useRef<(() => number) | null>(null);
   /** จุดที่เริ่มกด — ไว้แยกว่า click ที่ตามมาเป็น "แตะ" จริงหรือเปล่า */
   const pressRef = useRef<{ time: number; x: number; y: number; busy: boolean } | null>(
     null,
@@ -65,6 +81,11 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
     flash(target);
   }, []);
 
+  const holdReturn = useCallback((block: number | null) => {
+    returnRef.current = block;
+    setReturnBlock(block);
+  }, []);
+
   // ── ตำแหน่งอ่านล่าสุด ────────────────────────────────────────────────
   useEffect(() => {
     const article = articleRef.current;
@@ -78,7 +99,7 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
 
     const flush = () => {
       window.clearTimeout(timer);
-      if (scrolled) saveProgress(novelSlug, chapterId, latest);
+      if (scrolled && returnRef.current === null) saveProgress(novelSlug, chapterId, latest);
     };
 
     const measure = () => {
@@ -98,6 +119,8 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
       setPercent(latest.percent);
 
       if (!scrolled) return;
+      // อ่านเลยจุดเดิมไปแล้ว ไม่ต้องกลับ — เริ่มบันทึกต่อตามปกติ
+      if (returnRef.current !== null && block > returnRef.current) holdReturn(null);
       // เขียนลง localStorage ห่างๆ พอ ไม่ต้องทุกเฟรมที่เลื่อน
       window.clearTimeout(timer);
       timer = window.setTimeout(flush, 400);
@@ -106,6 +129,12 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
     const onScroll = () => {
       scrolled = true;
       if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+
+    saveNowRef.current = () => {
+      measure();
+      flush();
+      return latest.block;
     };
 
     measure();
@@ -119,8 +148,9 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("pagehide", flush);
       flush();
+      saveNowRef.current = null;
     };
-  }, [novelSlug, chapterId]);
+  }, [novelSlug, chapterId, holdReturn]);
 
   // ── อ่านจบตอนแล้วหรือยัง ─────────────────────────────────────────────
   // ดูจาก "เห็นท้ายเนื้อหาหรือยัง" ตรงๆ ไม่ใช่ % ของหน้า — ปุ่มนำทางท้ายหน้ากินที่
@@ -214,6 +244,11 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
     if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > TAP_MOVE_TOLERANCE) return;
     if (window.getSelection()?.isCollapsed === false) return;
     if (target.closest("a, button, [data-reader-ui]")) return;
+    if (prefsStore.read().tapPaging) {
+      const at = event.clientY / window.innerHeight;
+      if (at >= PAGE_DOWN_ZONE) return scrollPage(1);
+      if (at <= PAGE_UP_ZONE) return scrollPage(-1);
+    }
     toggleChrome();
   };
 
@@ -261,8 +296,34 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
 
       {/* กล่องลอยย้ายขึ้นไปอยู่บนแล้ว แต่ยังหลบให้ตอนเลือกข้อความ/เขียนโน้ต —
           ล่างจอตอนนั้นมีทั้งแถบของเบราว์เซอร์เองและคีย์บอร์ดเบียดอยู่ */}
-      {resumeBlock !== null && !draft && !editing ? (
+      {autoScrolling ? <AutoScrollBar /> : null}
+
+      {resumeBlock === null && returnBlock === null && !autoScrolling && !draft && !editing ? (
+        <ScrollTopButton
+          reader
+          onPress={() => {
+            const block = saveNowRef.current?.() ?? 0;
+            if (block > 0) holdReturn(block);
+          }}
+        />
+      ) : null}
+
+      {returnBlock !== null && !autoScrolling && !draft && !editing ? (
         <ResumeBar
+          label="ขึ้นมาบนสุดแล้ว"
+          action="กลับไปที่เดิม"
+          onResume={() => {
+            scrollToBlock(returnBlock);
+            holdReturn(null);
+          }}
+          onDismiss={() => holdReturn(null)}
+        />
+      ) : null}
+
+      {resumeBlock !== null && !autoScrolling && !draft && !editing ? (
+        <ResumeBar
+          label="อ่านตอนนี้ค้างไว้"
+          action="อ่านต่อจากที่ค้าง"
           onResume={() => {
             scrollToBlock(resumeBlock);
             setResumeBlock(null);
@@ -305,7 +366,7 @@ function SelectionToolbar({
             type="button"
             onClick={() => onPick(color, false)}
             aria-label={`ไฮไลต์สี ${color}`}
-            className="h-8 w-8 rounded-full border border-border transition-transform hover:scale-110 sm:h-6 sm:w-6"
+            className="h-11 w-11 rounded-full border border-border transition-transform hover:scale-110 sm:h-6 sm:w-6"
             style={{ backgroundColor: `var(--hl-${color})` }}
           />
         ))}
@@ -313,9 +374,11 @@ function SelectionToolbar({
         <button
           type="button"
           onClick={() => onPick("yellow", true)}
-          className="rounded-full px-3 py-1.5 text-xs text-muted transition-colors hover:text-accent sm:px-2 sm:py-0.5"
+          aria-label="ไฮไลต์แล้วเขียนโน้ต"
+          title="เขียนโน้ต"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:text-accent sm:h-8 sm:w-8"
         >
-          + โน้ต
+          <Icon name="pencil" />
         </button>
       </div>
     </div>
@@ -374,7 +437,7 @@ function NoteEditor({
             type="button"
             onClick={() => updateNote(note.id, { color })}
             aria-label={`เปลี่ยนเป็นสี ${color}`}
-            className={`h-7 w-7 rounded-full border transition-transform hover:scale-110 sm:h-5 sm:w-5 ${
+            className={`h-11 w-11 rounded-full border-2 transition-transform hover:scale-110 sm:h-5 sm:w-5 ${
               note.color === color ? "border-accent" : "border-border"
             }`}
             style={{ backgroundColor: `var(--hl-${color})` }}
@@ -387,17 +450,20 @@ function NoteEditor({
             removeNote(note.id);
             onClose();
           }}
-          className="ml-auto rounded-lg px-3 py-1.5 text-xs text-muted transition-colors hover:text-accent"
+          aria-label="ลบไฮไลต์และโน้ตนี้"
+          title="ลบ"
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:text-accent sm:h-8 sm:w-8"
         >
-          ลบ
+          <Icon name="trash" />
         </button>
 
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent hover:text-accent sm:hidden"
+          aria-label="เสร็จ"
+          className="ml-1 flex h-11 w-11 items-center justify-center rounded-lg bg-accent-soft text-accent sm:hidden"
         >
-          เสร็จ
+          <Icon name="check" />
         </button>
       </div>
     </div>
@@ -405,9 +471,13 @@ function NoteEditor({
 }
 
 function ResumeBar({
+  label,
+  action,
   onResume,
   onDismiss,
 }: {
+  label: string;
+  action: string;
   onResume: () => void;
   onDismiss: () => void;
 }) {
@@ -417,20 +487,20 @@ function ResumeBar({
       className="reader-float-bottom fixed inset-x-0 z-30 mx-auto flex w-[min(28rem,calc(100%-1.5rem))] items-center gap-2 rounded-full border border-border bg-surface p-1.5 pl-4 shadow-lg"
     >
       <span className="hidden flex-1 truncate text-xs text-muted xs:block">
-        อ่านตอนนี้ค้างไว้
+        {label}
       </span>
       <button
         type="button"
         onClick={onResume}
-        className="flex-1 rounded-full bg-accent-soft px-3 py-2 text-xs text-accent xs:flex-none"
+        className="min-h-11 flex-1 rounded-full bg-accent-soft px-4 text-xs text-accent xs:flex-none"
       >
-        อ่านต่อจากที่ค้าง
+        {action}
       </button>
       <button
         type="button"
         onClick={onDismiss}
         aria-label="ปิด"
-        className="h-8 w-8 shrink-0 rounded-full text-muted transition-colors hover:text-accent"
+        className="h-11 w-11 shrink-0 rounded-full text-muted transition-colors hover:text-accent"
       >
         ✕
       </button>
@@ -450,6 +520,21 @@ function anchorVars(anchor: Anchor, height = 56): React.CSSProperties {
     "--anchor-left": `${Math.min(Math.max(anchor.left, 150), window.innerWidth - 150)}px`,
     "--anchor-shift": above ? "-100%" : "0",
   } as React.CSSProperties;
+}
+
+/** เลื่อนหนึ่งหน้าจอ เหลือบรรทัดเดิมไว้ราวสองบรรทัดให้ตาหาที่อ่านต่อเจอ */
+function scrollPage(direction: 1 | -1) {
+  const bars = [...document.querySelectorAll<HTMLElement>("[data-chrome-bar]")]
+    .filter((bar) => getComputedStyle(bar).visibility !== "hidden")
+    .reduce((sum, bar) => sum + bar.offsetHeight, 0);
+  const body = document.querySelector(".reading-body");
+  const line = body ? parseFloat(getComputedStyle(body).lineHeight) || 34 : 34;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  window.scrollBy({
+    top: direction * (window.innerHeight - bars - line * 2),
+    behavior: calm ? "auto" : "smooth",
+  });
 }
 
 function flash(element: HTMLElement) {

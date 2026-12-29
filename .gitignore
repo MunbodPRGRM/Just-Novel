@@ -36,3 +36,15 @@ yarn-error.log*
 next-env.d.ts
 
 CLAUDE.md
+
+# โน้ตงานชั่วคราว
+TODO.md
+
+# กุญแจเซ็นแอป Android ห้ามขึ้น git เด็ดขาด
+*.jks
+*.keystore
+keystore.properties
+
+# ไฟล์แอปที่ build แล้ว
+*.apk
+*.aab
