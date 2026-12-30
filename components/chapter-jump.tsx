@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Icon } from "@/components/icon";
+import { chapterHref } from "@/lib/routes";
 
 /** ช่องพิมพ์เลขตอนแล้วเปิดตอนนั้นเลย — ใช้ทั้งหน้าเรื่องและแผ่นเลือกตอน */
 export function ChapterJump({
@@ -35,7 +36,7 @@ export function ChapterJump({
     }
 
     onJump?.();
-    router.push(`/novel/${novelSlug}/${id}`);
+    router.push(chapterHref(novelSlug, id));
   };
 
   return (

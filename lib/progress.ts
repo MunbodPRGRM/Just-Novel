@@ -57,7 +57,7 @@ function parseChapterProgress(raw: unknown): ChapterProgress | null {
   };
 }
 
-function parseProgress(raw: unknown): ProgressMap {
+export function parseProgress(raw: unknown): ProgressMap {
   if (typeof raw !== "object" || raw === null) return EMPTY;
   const map: ProgressMap = {};
 
@@ -85,6 +85,37 @@ export const progressStore = createLocalStore<ProgressMap>(
   EMPTY,
   parseProgress,
 );
+
+/**
+ * รวมตำแหน่งอ่านจากไฟล์สำรอง — แต่ละตอนใช้ตำแหน่งที่ใหม่กว่า
+ * ส่วน "อ่านจบ" ถ้าฝั่งไหนจบแล้วก็นับว่าจบ
+ */
+export function mergeProgress(current: ProgressMap, incoming: ProgressMap) {
+  const map: ProgressMap = { ...current };
+  let changed = 0;
+
+  for (const [slug, theirs] of Object.entries(incoming)) {
+    const ours = current[slug];
+    const chapters = { ...ours?.chapters };
+
+    for (const [id, entry] of Object.entries(theirs.chapters)) {
+      const mine = chapters[id];
+      const newer = mine && mine.updatedAt >= entry.updatedAt ? mine : entry;
+      const done = entry.done || (mine?.done ?? false);
+      if (newer === mine && done === mine.done) continue;
+      chapters[id] = { ...newer, done };
+      changed += 1;
+    }
+
+    const readAt = (novel?: NovelProgress) =>
+      novel?.chapters[novel.lastChapter]?.updatedAt ?? -1;
+    const lastChapter =
+      ours && readAt(ours) >= readAt(theirs) ? ours.lastChapter : theirs.lastChapter;
+    map[slug] = { lastChapter, chapters };
+  }
+
+  return { map, changed };
+}
 
 const BLANK: ChapterProgress = { block: 0, percent: 0, done: false, updatedAt: 0 };
 

@@ -48,3 +48,7 @@ keystore.properties
 # ไฟล์แอปที่ build แล้ว
 *.apk
 *.aab
+/JustNovel-content.zip
+
+# เว็บที่ build ไว้ใส่ในแอป
+/app-dist/

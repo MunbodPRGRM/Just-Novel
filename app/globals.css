@@ -8,6 +8,9 @@
   (คลาส .dark ถูกใส่ที่ <html> โดย lib/prefs.ts + สคริปต์ก่อนเรนเดอร์ใน layout)
 */
 :root {
+  /* แถบสถานะของมือถือที่ทับหน้าเว็บอยู่ — มีค่าจริงเฉพาะในแอป (วาดเต็มจอ) เว็บเป็น 0 */
+  --safe-top: env(safe-area-inset-top, 0px);
+
   --background: #faf8f4;
   --surface: #ffffff;
   --foreground: #1c1a17;
@@ -87,6 +90,16 @@
 */
 body {
   overflow-wrap: break-word;
+}
+
+/* พื้นทึบใต้แถบสถานะ — แถบบนซ่อนแล้วเนื้อเรื่องจะได้ไม่วิ่งซ้อนนาฬิกา (เว็บสูง 0 มองไม่เห็น) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 15;
+  height: var(--safe-top);
+  background-color: var(--background);
 }
 
 /*
@@ -369,7 +382,7 @@ body {
 
 /* เผื่อที่ให้แถบบน (sticky) ตอนกระโดดไปย่อหน้าที่ค้างไว้หรือที่ผูกโน้ตไว้ */
 .reading-body [data-block] {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: calc(6rem + var(--safe-top));
 }
 
 /*
@@ -446,7 +459,7 @@ body {
   left: 0.75rem;
   right: 0.75rem;
   /* ใต้ header (h-14) กับแถบ progress ที่เกาะอยู่ใต้ header */
-  top: calc(3.5rem + 0.75rem);
+  top: calc(3.5rem + var(--safe-top) + 0.75rem);
 }
 
 @media (min-width: 640px) {

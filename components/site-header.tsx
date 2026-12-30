@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icon";
 import { ReadingSettings } from "@/components/reading-settings";
+import { searchHref } from "@/lib/routes";
 
 type Props = {
   /** ลิงก์ย้อนกลับทางซ้าย — หน้าแรกไม่ต้องมี, มี icon = แสดงไอคอนแทน label */
@@ -19,15 +20,11 @@ type Props = {
 
 /** แถบบนสุดที่ใช้ร่วมกันทุกหน้า — ติดขอบบนไว้เพื่อกดย้อนกลับได้ตลอดขณะอ่าน */
 export function SiteHeader({ back, aside, actions, searchNovel, hideSearch, hideSettings }: Props) {
-  const searchHref = searchNovel
-    ? `/search?novel=${encodeURIComponent(searchNovel)}`
-    : "/search";
-
   return (
     // data-chrome-bar: หน้าอ่านซ่อนแถบนี้ตอนเลื่อนอ่านได้ (lib/reader-chrome.ts) หน้าอื่นไม่มีผล
     <header
       data-chrome-bar="top"
-      className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur"
+      className="sticky top-0 z-10 border-b border-border bg-background/85 pt-[var(--safe-top)] backdrop-blur"
     >
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5">
         {back?.icon ? (
@@ -62,7 +59,7 @@ export function SiteHeader({ back, aside, actions, searchNovel, hideSearch, hide
           {actions}
           {hideSearch ? null : (
             <Link
-              href={searchHref}
+              href={searchHref(searchNovel)}
               aria-label="ค้นหาเนื้อหา"
               title="ค้นหาเนื้อหา"
               className="flex h-11 w-11 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:border-accent hover:text-accent"

@@ -11,6 +11,7 @@ import { ReadingSettingsSheet } from "@/components/reading-settings";
 import { findGroupKey, groupChapters } from "@/lib/chapter-groups";
 import { isChapterDone, markChapterDone, progressStore } from "@/lib/progress";
 import { useAutoHideChrome } from "@/lib/reader-chrome";
+import { chapterHref } from "@/lib/routes";
 import { useLocalStore } from "@/lib/storage";
 
 type ChapterLink = { id: string; title: string; isExtra: boolean };
@@ -55,7 +56,7 @@ export function ReaderBottomBar({ novelSlug, currentId, chapters, prev, next }: 
       if (!id) return;
       event.preventDefault();
       if (isNext) markChapterDone(novelSlug, currentId);
-      router.push(`/novel/${novelSlug}/${id}`);
+      router.push(chapterHref(novelSlug, id));
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -160,7 +161,7 @@ function StepLink({
 
   return (
     <Link
-      href={`/novel/${slug}/${chapter.id}`}
+      href={chapterHref(slug, chapter.id)}
       onClick={onNavigate}
       aria-label={`${label}: ${chapter.title}`}
       title={`${label}: ${chapter.title}`}
@@ -214,7 +215,7 @@ function ChapterSheet({
       <li key={chapter.id}>
         <Link
           ref={current ? currentRef : undefined}
-          href={`/novel/${novelSlug}/${chapter.id}`}
+          href={chapterHref(novelSlug, chapter.id)}
           onClick={onClose}
           aria-current={current ? "page" : undefined}
           className={`flex items-baseline gap-3 px-4 py-3 transition-colors hover:bg-accent-soft ${

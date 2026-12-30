@@ -21,7 +21,8 @@ export type LocalStore<T> = {
   getServer: () => T;
   /** อ่านค่าปัจจุบันนอกรอบ render (ใช้ใน effect เท่านั้น) — บังคับ hydrate ให้ด้วย */
   read: () => T;
-  set: (next: T | ((prev: T) => T)) => void;
+  /** คืน false ถ้าเขียนลงเครื่องไม่ได้ (ยังใช้ต่อได้จนกว่าจะปิดหน้า) */
+  set: (next: T | ((prev: T) => T)) => boolean;
 };
 
 export function createLocalStore<T>(
@@ -75,14 +76,17 @@ export function createLocalStore<T>(
       hydrate();
       const value =
         typeof next === "function" ? (next as (prev: T) => T)(snapshot) : next;
-      if (Object.is(value, snapshot)) return;
+      if (Object.is(value, snapshot)) return true;
       snapshot = value;
+      let saved = true;
       try {
         window.localStorage.setItem(key, JSON.stringify(value));
       } catch {
         // เขียนไม่ได้ก็ยังให้ใช้งานต่อในแท็บนี้ได้ แค่ไม่ถูกจำไว้
+        saved = false;
       }
       emit();
+      return saved;
     },
   };
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { getResume, progressStore } from "@/lib/progress";
+import { chapterHref } from "@/lib/routes";
 import { useLocalStore } from "@/lib/storage";
 
 type NovelInput = {
@@ -62,9 +63,11 @@ export function ResumeReading({ novels }: Props) {
         {items.map((item) => (
           <li key={item.novel.slug}>
             <Link
-              href={`/novel/${item.novel.slug}/${item.chapter.id}${
-                item.block > 0 ? `#block-${item.block}` : ""
-              }`}
+              href={chapterHref(
+                item.novel.slug,
+                item.chapter.id,
+                item.block > 0 ? item.block : undefined,
+              )}
               className="block rounded-xl border border-accent/40 bg-accent-soft/50 p-4 transition-colors hover:border-accent"
             >
               <p className="font-reading leading-snug">{item.chapter.title}</p>

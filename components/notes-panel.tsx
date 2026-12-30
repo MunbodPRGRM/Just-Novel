@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icon";
 import { notesStore, removeNote, type Note } from "@/lib/notes";
+import { chapterHref } from "@/lib/routes";
 import { useLocalStore } from "@/lib/storage";
 import { useDismiss } from "@/lib/use-dismiss";
 
@@ -85,7 +86,7 @@ export function NotesButton({ novelSlug, chapters, currentChapter }: Props) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="โน้ตและไฮไลต์"
-                className="ml-auto flex h-full w-[min(24rem,100%)] flex-col border-l border-border bg-surface"
+                className="ml-auto flex h-full pt-[var(--safe-top)] w-[min(24rem,100%)] flex-col border-l border-border bg-surface"
               >
                 <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
                   <h2 className="text-sm font-semibold">โน้ตและไฮไลต์</h2>
@@ -122,7 +123,7 @@ export function NotesButton({ novelSlug, chapters, currentChapter }: Props) {
                               className="rounded-lg border border-border p-3 text-sm"
                             >
                               <Link
-                                href={`/novel/${novelSlug}/${note.chapter}#block-${note.block}`}
+                                href={chapterHref(novelSlug, note.chapter, note.block)}
                                 onClick={close}
                                 className="block"
                               >

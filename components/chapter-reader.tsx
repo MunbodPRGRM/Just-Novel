@@ -25,6 +25,7 @@ import {
 } from "@/lib/progress";
 import { setChromeHidden, toggleChrome } from "@/lib/reader-chrome";
 import { toAnchor, type Anchor } from "@/lib/selection";
+import { linkedBlockId } from "@/lib/routes";
 import { useLocalStore } from "@/lib/storage";
 import { useDismiss } from "@/lib/use-dismiss";
 import { LONG_PRESS_MS, useSelectionDraft } from "@/lib/use-selection";
@@ -104,6 +105,9 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
 
     const measure = () => {
       frame = 0;
+      // เปลี่ยนหน้าแล้วเบราว์เซอร์ยังส่ง scroll มาอีกรอบก่อน effect นี้ถูกถอด ตอนนั้นเนื้อหาหลุดจาก
+      // หน้าไปแล้ว ทุกย่อหน้าวัดได้ 0 — ถ้าไม่ข้าม ตำแหน่งที่ค้างไว้จะโดนทับเป็นท้ายตอน
+      if (!article.isConnected) return;
       // ย่อหน้าที่ขอบบนเลยใต้แถบ header ไปแล้ว = ย่อหน้าที่กำลังอ่านอยู่
       let block = 0;
       for (const element of elements) {
@@ -172,7 +176,7 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
 
   // เปิดตอนที่ค้างไว้ค้างกลางเรื่อง → เสนอให้กระโดดไปต่อ (ไม่เลื่อนให้เอง)
   useEffect(() => {
-    if (window.location.hash || window.scrollY > 40) return;
+    if (linkedBlockId() || window.scrollY > 40) return;
     const saved = getChapterProgress(progressStore.read(), novelSlug, chapterId);
     if (!saved || saved.block <= 0 || saved.done) return;
     setResumeBlock(saved.block);
@@ -181,7 +185,7 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
   // มาจากลิงก์ #block-N (แผงโน้ต) → กระพริบให้เห็นว่าอยู่ตรงไหน
   useEffect(() => {
     const flashHash = () => {
-      const id = window.location.hash.slice(1);
+      const id = linkedBlockId();
       if (!id.startsWith("block-")) return;
       const target = document.getElementById(id);
       if (target) flash(target);
@@ -261,7 +265,7 @@ export function ChapterReader({ novelSlug, chapterId, blocks }: Props) {
       {/* data-chrome-progress: แถบบนซ่อนเมื่อไหร่ เส้นนี้เลื่อนขึ้นไปติดขอบจอแทน (globals.css) */}
       <div
         data-chrome-progress
-        className="fixed inset-x-0 top-14 z-20 h-[3px] bg-transparent"
+        className="fixed inset-x-0 top-[calc(3.5rem+var(--safe-top))] z-20 h-[3px] bg-transparent"
         aria-hidden="true"
       >
         <div

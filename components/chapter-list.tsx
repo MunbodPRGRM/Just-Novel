@@ -6,6 +6,7 @@ import { ChapterGroupSection } from "@/components/chapter-group-section";
 import { ChapterJump } from "@/components/chapter-jump";
 import { Icon, type IconName } from "@/components/icon";
 import { findGroupKey, groupChapters } from "@/lib/chapter-groups";
+import { chapterHref } from "@/lib/routes";
 import { setTocView, tocStore } from "@/lib/toc";
 import { recordChapters, seenStore } from "@/lib/seen";
 import { useLocalStore } from "@/lib/storage";
@@ -132,7 +133,7 @@ export function ChapterList({
       <li key={chapter.id} id={rowId(chapter.id)}>
         <div className="flex items-stretch">
           <Link
-            href={`/novel/${novelSlug}/${chapter.id}`}
+            href={chapterHref(novelSlug, chapter.id)}
             className="flex min-w-0 flex-1 items-baseline gap-3 py-4 pl-4 pr-2 transition-colors hover:bg-accent-soft sm:gap-4 sm:pl-5"
           >
             {/* ตอนพิเศษมี id ยาว (51.5-1) ใส่ในช่องเลขตอนกว้างคงที่ไม่พอ */}

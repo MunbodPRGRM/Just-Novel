@@ -58,7 +58,7 @@ function parseNote(raw: unknown): Note | null {
   };
 }
 
-function parseNotes(raw: unknown): Note[] {
+export function parseNotes(raw: unknown): Note[] {
   if (!Array.isArray(raw)) return EMPTY;
   return raw
     .map(parseNote)
@@ -73,6 +73,17 @@ function byPosition(a: Note, b: Note) {
 }
 
 export const notesStore = createLocalStore<Note[]>(NOTES_KEY, EMPTY, parseNotes);
+
+/** รวมโน้ตจากไฟล์สำรอง — อันที่มีอยู่แล้วคงของในเครื่องไว้ เพราะอาจแก้ไปหลังสำรอง */
+export function mergeNotes(current: Note[], incoming: Note[]): Note[] {
+  const known = new Set(current.map((note) => note.id));
+  const added = incoming.filter((note) => {
+    if (known.has(note.id)) return false;
+    known.add(note.id);
+    return true;
+  });
+  return added.length > 0 ? [...current, ...added].sort(byPosition) : current;
+}
 
 function createId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();

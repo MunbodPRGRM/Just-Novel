@@ -8,6 +8,8 @@ const PATHS = {
   trash: "M4 6h12M8 6V4h4v2M5.5 6l.7 10.5h7.6L14.5 6M8.5 9v4.5M11.5 9v4.5",
   check: "M4.5 10.5l3.8 3.8 7.2-8",
   stop: "M6 6h8v8H6z",
+  backup: "M3 4h14v4H3zM4.5 8v8.5h11V8M8 11.5h4",
+  import: "M10 3v9M6.5 8.5L10 12l3.5-3.5M4 13v3.5h12V13",
   home: "M3.5 9.5L10 4l6.5 5.5M5.5 8v8h9V8M8.5 16v-4h3v4",
   list: "M7.5 5.5h9M7.5 10h9M7.5 14.5h9M3.5 5.5h.01M3.5 10h.01M3.5 14.5h.01",
   sort: "M6.5 4v12M3.5 13l3 3 3-3M13.5 16V4M10.5 7l3-3 3 3",

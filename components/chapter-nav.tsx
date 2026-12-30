@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { markChapterDone } from "@/lib/progress";
+import { chapterHref } from "@/lib/routes";
 
 type Neighbour = { id: string; title: string } | null;
 
@@ -67,7 +68,7 @@ function ChapterLink({
 
   return (
     <Link
-      href={`/novel/${slug}/${chapter.id}`}
+      href={chapterHref(slug, chapter.id)}
       onClick={onNavigate}
       className={`${className} ${align} rounded-lg border px-4 transition-colors hover:border-accent ${
         isPrev ? "border-border bg-surface py-3" : "border-accent/60 bg-accent-soft py-4"
